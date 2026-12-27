@@ -24,3 +24,7 @@ A Basel III / ALM analytics pipeline: it generates synthetic, schema-validated b
 3. Data stays synthetic. Never add real bank, client or employer data, and never copy code from an employer's systems.
 4. Cite the Basel / regulatory source for any rule or haircut you add.
 5. Branch per change named `<type>/<YYYY-MM-DD>_main/<short-description>`, PR into `main`.
+
+## TODO
+
+`TODO.md` tracks this repo's feature and implementation work. Check it before starting work, and keep it current: every entry says why it is needed, when it is needed, and its timeline.
