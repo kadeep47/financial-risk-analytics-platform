@@ -9,6 +9,9 @@ dependencies:
   - pydantic
   - fastparquet
   - pyarrow
+  - fastapi
+  - uvicorn
   - pytest
   - cmake
+  # Linux C++ compiler; on macOS, install Xcode Command Line Tools (clang++) instead.
   - gxx_linux-64

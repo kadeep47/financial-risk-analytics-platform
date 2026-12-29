@@ -39,21 +39,27 @@ def calculate_nsfr(instruments: pd.DataFrame) -> pd.DataFrame:
     NSFR = Available Stable Funding (ASF) / Required Stable Funding (RSF)
     """
     # Simplifying: Retail deposits have high ASF weight, Corporate lower.
-    asf = 0
-    rsf = 0
-    
-    for _, row in instruments.iterrows():
-        if row['instrument_type'] == 'deposit':
-            weight = 0.9 if row['customer_segment'] == 'retail' else 0.5
-            asf += row['notional'] * weight
-        elif row['instrument_type'] == 'loan':
-            weight = 0.85 if row['customer_segment'] == 'retail' else 1.0 # Requires more funding
-            rsf += row['notional'] * weight
-        elif row['instrument_type'] == 'bond':
-            rsf += row['notional'] * 0.5 # moderately liquid
-            
+    inst_type = instruments['instrument_type']
+    segment = instruments['customer_segment']
+    notional = instruments['notional']
+
+    deposit_mask = inst_type == 'deposit'
+    retail_mask = segment == 'retail'
+    loan_mask = inst_type == 'loan'
+    bond_mask = inst_type == 'bond'
+
+    asf = float(
+        (notional[deposit_mask & retail_mask] * 0.9).sum()
+        + (notional[deposit_mask & ~retail_mask] * 0.5).sum()
+    )
+    rsf = float(
+        (notional[loan_mask & retail_mask] * 0.85).sum()
+        + (notional[loan_mask & ~retail_mask] * 1.0).sum()
+        + (notional[bond_mask] * 0.5).sum()
+    )
+
     nsfr = asf / rsf if rsf > 0 else float('inf')
-    
+
     report = pd.DataFrame([{
         "Metric": "Net Stable Funding Ratio (NSFR)",
         "ASF": asf,
